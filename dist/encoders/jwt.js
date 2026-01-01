@@ -2,6 +2,11 @@
  * JWT Decoder (Debugging purpose only, no verification)
  */
 import { fromBase64 } from './base64.js';
+/**
+ * Decodes a JWT token without verifying the signature
+ * @param {string} token - JWT string
+ * @returns {DecodedJWT | null} Decoded parts or null if invalid
+ */
 export function decodeJWT(token) {
     try {
         const parts = token.split('.');

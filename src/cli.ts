@@ -9,6 +9,9 @@ import { rot13, caesar } from './encoders/ciphers.js';
 import { decodeJWT } from './encoders/jwt.js';
 import { defang, refang } from './encoders/ioc.js';
 import { analyzeString } from './encoders/analysis.js';
+import { toBinary, fromBinary } from './encoders/binary.js';
+import { toBase32, toBase58 } from './encoders/advanced-base.js';
+import { detectFormat } from './encoders/heuristics.js';
 
 const program = new Command();
 
@@ -43,6 +46,38 @@ program.command('hex <text>')
     .option('-d, --decode', 'Decode input')
     .action((text, options) => {
         console.log(options.decode ? fromHex(text) : toHex(text));
+    });
+
+// Binary
+program.command('binary <text>')
+    .option('-d, --decode', 'Decode input')
+    .action((text, options) => {
+        console.log(options.decode ? fromBinary(text) : toBinary(text));
+    });
+
+// Advanced Bases
+program.command('base32 <text>')
+    .action((text) => {
+        console.log(toBase32(text));
+    });
+
+program.command('base58 <text>')
+    .action((text) => {
+        console.log(toBase58(text));
+    });
+
+// Heuristics
+program.command('detect <text>')
+    .description('Detect likely encoding format')
+    .action((text) => {
+        const results = detectFormat(text);
+        if (results.length === 0) {
+            console.log('No specific format detected.');
+        } else {
+            results.forEach(r => {
+                console.log(`${r.format}: ${(r.confidence * 100).toFixed(0)}% confidence`);
+            });
+        }
     });
 
 // Hashing

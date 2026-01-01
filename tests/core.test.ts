@@ -7,6 +7,10 @@ import { md5, sha256 } from '../src/encoders/hashing';
 import { rot13, caesar } from '../src/encoders/ciphers';
 import { defang, refang } from '../src/encoders/ioc';
 import { analyzeString } from '../src/encoders/analysis';
+import { toBinary, fromBinary } from '../src/encoders/binary';
+import { toBase32, toBase58 } from '../src/encoders/advanced-base';
+import { detectFormat } from '../src/encoders/heuristics';
+import { detectSecrets } from '../src/encoders/secretbox';
 
 describe('Text Encoder Library', () => {
     it('Base64', () => {
@@ -43,7 +47,6 @@ describe('Text Encoder Library', () => {
     });
 
     it('Hashing (MD5)', () => {
-        // "hello" -> 5d41402abc4b2a76b9719d911017c592
         expect(md5('hello')).toBe('5d41402abc4b2a76b9719d911017c592');
     });
 
@@ -60,9 +63,40 @@ describe('Text Encoder Library', () => {
 
     it('Analysis', () => {
         const res = analyzeString('aaaaa');
-        expect(res.entropy).toBe(0); // 1 character type, 0 entropy (log2(1) = 0)
-
-        const res2 = analyzeString('abcde'); // Max entropy for 5 chars
+        expect(res.entropy).toBe(0);
+        const res2 = analyzeString('abcde');
         expect(res2.entropy).toBeGreaterThan(0);
+    });
+
+    it('Binary', () => {
+        const text = 'A';
+        const bin = toBinary(text);
+        expect(bin).toBe('01000001');
+        expect(fromBinary(bin)).toBe(text);
+    });
+
+    it('Base32', () => {
+        const text = 'Hello';
+        const encoded = toBase32(text);
+        expect(encoded).toBe('JBSWY3DP');
+    });
+
+    it('Base58', () => {
+        const text = 'Hello';
+        const encoded = toBase58(text);
+        expect(encoded).toBe('9Ajdvzr');
+    });
+
+    it('Heuristics', () => {
+        const jwt = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+        const detection = detectFormat(jwt);
+        expect(detection[0].format).toBe('jwt');
+    });
+
+    it('Secret Detector', () => {
+        const awsKey = 'AKIAIOSFODNN7EXAMPLE';
+        const secrets = detectSecrets(awsKey);
+        expect(secrets.length).toBeGreaterThan(0);
+        expect(secrets[0].type).toBe('Pattern Match');
     });
 });

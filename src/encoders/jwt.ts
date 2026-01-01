@@ -9,6 +9,11 @@ export interface DecodedJWT {
     signature: string | undefined;
 }
 
+/**
+ * Decodes a JWT token without verifying the signature
+ * @param {string} token - JWT string
+ * @returns {DecodedJWT | null} Decoded parts or null if invalid
+ */
 export function decodeJWT(token: string): DecodedJWT | null {
     try {
         const parts = token.split('.');

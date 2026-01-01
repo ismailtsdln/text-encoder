@@ -7,3 +7,7 @@ export * from './encoders/ciphers.js';
 export * from './encoders/jwt.js';
 export * from './encoders/ioc.js';
 export * from './encoders/analysis.js';
+export * from './encoders/binary.js';
+export * from './encoders/advanced-base.js';
+export * from './encoders/heuristics.js';
+export * from './encoders/secretbox.js';
